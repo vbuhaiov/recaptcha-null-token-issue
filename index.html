@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6Lf_4h8sAAAAACnHGRXiXDtEh4zDibND5-3ogsG3"></script>
+  </head>
+  <body>
+    <h1>reCAPTCHA v3 Local Test</h1>
+
+    <button id="submitBtn">Submit</button>
+    <div id="result" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc; display: none;"></div>
+
+    <script>
+      const siteKey = '6Lf_4h8sAAAAACnHGRXiXDtEh4zDibND5-3ogsG3'
+      const action = 'a'
+      const apiUrl = 'https://api-stage.identityiq.com/member-service/v2/gateway/enroll'
+
+      document.getElementById('submitBtn').addEventListener('click', async () => {
+        const resultDiv = document.getElementById('result')
+        resultDiv.style.display = 'block'
+        resultDiv.innerHTML = 'Executing reCAPTCHA...'
+
+        try {
+          const token = await new Promise((resolve, reject) => {
+            window.grecaptcha.enterprise.ready(() => {
+              window.grecaptcha.enterprise
+                .execute(siteKey, { action })
+                .then(resolve)
+                .catch(reject)
+            })
+          })
+
+          console.log('Token received:', token)
+          await sendEnrollmentRequest(token)
+        } catch (error) {
+          console.error('reCAPTCHA error:', error)
+          resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`
+          resultDiv.style.color = 'red'
+        }
+      })
+
+      async function sendEnrollmentRequest(token) {
+        const resultDiv = document.getElementById('result')
+        resultDiv.innerHTML = 'Sending enrollment request...'
+
+        const enrollmentData = {
+          usePrevAddress: true,
+          terms: true,
+          state: 'MO',
+          firstname: 'Vadym',
+          middleInitial: '',
+          lastname: 'Buhaiov',
+          email: `vbtest_v2_${Date.now()}@mailinator.com`,
+          password: 'Idiq@123',
+          street: '4163 WHITE OAK DR',
+          city: 'MISSOURI CITY',
+          zip: '64072',
+          middleName: '',
+          phone: '(404) 504-9006',
+          billingAddressTheSame: true,
+          subscribeSMS: false,
+          SSN: '899010006',
+          DOB: '05/05/1985',
+          creditCardNumber: '4012888888881111',
+          expirationDate: '05/29',
+          CCV: '123',
+          billing: {
+            street: '4163 WHITE OAK DR',
+            city: 'MISSOURI CITY',
+            state: 'MO',
+            zip: '64072',
+          },
+          shipping: {
+            street: '4163 WHITE OAK DR',
+            city: 'MISSOURI CITY',
+            state: 'MO',
+            zip: '64072',
+          },
+          previous: null,
+          cctype: 'visa',
+          websiteCode: 'IDIQ',
+          source: 'https://enroll2stage.identityiq.com/?offercode=4312580A&plancode=PLAN3X',
+          trackInfo: '',
+          ignoreTrial: false,
+          velocityByPass: false,
+          reinstatePendingMember: false,
+          trustedFormCertId: '',
+          offerCode: '431CAPTCHA',
+          planCode: 'PLAN3X',
+          isPlanAuthRequired: true,
+          orderSource: 'EPMLITE',
+          interstitialAddonCodes: [],
+          kountSessionId: '5050def573b94a9dbf4556d1ad631e1b',
+          isFree: false,
+          proveSessionId: '',
+          isProveBypass: false,
+          proveTrustScore: 0,
+          activationCode: null,
+          ccFirst6Digit: '',
+          ccLast4Digit: '',
+          recaptchaAction: action,
+          recaptchaToken: token,
+        }
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            mode: 'cors',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(enrollmentData),
+          })
+
+          const body = await response.json()
+
+          if (response.ok) {
+            resultDiv.innerHTML = `<strong>Success!</strong><br><pre>${JSON.stringify(body, null, 2)}</pre>`
+            resultDiv.style.color = 'green'
+          } else {
+            resultDiv.innerHTML = `<strong>Error (${response.status}):</strong><br><pre>${JSON.stringify(body, null, 2)}</pre>`
+            resultDiv.style.color = 'red'
+          }
+
+          console.log('API Response:', body)
+        } catch (error) {
+          resultDiv.innerHTML = `<strong>Request Error:</strong> ${error.message}`
+          resultDiv.style.color = 'red'
+          console.error('Request error:', error)
+        }
+      }
+    </script>
+  </body>
+</html>
+
