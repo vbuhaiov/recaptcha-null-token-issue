@@ -12,6 +12,34 @@ This project provides a minimal HTML page to test reCAPTCHA v3 Enterprise integr
 - Chocolatey (for Windows) or OpenSSL installed
 - `http-server` npm package (installed globally)
 
+## Running the Test
+
+### Option 1: Using the batch file
+
+Simply double-click `run.bat` or run it from the command line:
+
+```bash
+run.bat
+```
+
+### Option 2: Manual command
+
+```bash
+http-server . -S -C cert.pem -K key.pem -p 8443
+```
+
+The server will start on `https://localhost:8443`
+
+## Scenario to reproduce
+- Load `https://localhost:8443` page.
+- Press "Submit".
+- Complete reCAPTCHA verification
+  - You should see green response body from API call with error message about transaction decline.
+- Press Submit the 2nd time 
+  - You should see red response body from API call with "Invalid request" message
+- Check console. It should have logs like Token received: null
+It means that `window.grecaptcha.enterprise.execute` which is called on Submit click returned `null` as a token.
+
 ## Setup
 
 ### 1. Install OpenSSL (Windows)
@@ -41,31 +69,6 @@ This will create:
 - `cert.pem` - Certificate file
 
 **Note:** Make sure these files are in the project root directory.
-
-## Running the Test
-
-### Option 1: Using the batch file
-
-Simply double-click `run.bat` or run it from the command line:
-
-```bash
-run.bat
-```
-
-### Option 2: Manual command
-
-```bash
-http-server . -S -C cert.pem -K key.pem -p 8443
-```
-
-The server will start on `https://localhost:8443`
-
-### 3. Access the Test Page
-
-1. Open your browser and navigate to `https://localhost:8443`
-2. Accept the browser security warning for the self-signed certificate
-3. Click the "Submit" button to test reCAPTCHA token generation
-4. Check the browser console and the result div for token and API response details
 
 ## Configuration
 
@@ -97,14 +100,6 @@ const apiUrl = 'https://api-stage.identityiq.com/member-service/v2/gateway/enrol
 
 When accessing `https://localhost:8443`, your browser will show a security warning because the certificate is self-signed. This is expected for local development. Click "Advanced" and proceed to the site.
 
-### Token is Null
-
-If the reCAPTCHA token is null:
-- Ensure you're accessing the page via HTTPS (not HTTP)
-- Check that the reCAPTCHA site key is valid and configured for your domain
-- Verify the domain is whitelisted in your reCAPTCHA Enterprise console
-- Check browser console for any JavaScript errors
-
 ### Certificate Issues
 
 If `http-server` can't find the certificate files:
@@ -123,11 +118,11 @@ http-server . -S -C cert.pem -K key.pem -p 8444
 
 - `index.html` - Main test page with reCAPTCHA integration
 - `run.bat` - Batch script to start the HTTPS server
-- `cert.pem` - SSL certificate (generated, not in repo)
-- `key.pem` - SSL private key (generated, not in repo)
+- `cert.pem` - SSL certificate
+- `key.pem` - SSL private key
 
 ## Notes
 
 - This is a testing/diagnostic tool, not for production use
-- The enrollment data in `index.html` contains test data - modify as needed for your tests
-- The reCAPTCHA site key and API endpoint are configured for staging environment
+- The enrollment data in `index.html` contains test data
+- The reCAPTCHA site key and API endpoint are configured for staging environment of IdentityIQ
