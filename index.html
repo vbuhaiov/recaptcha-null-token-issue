@@ -14,18 +14,48 @@
       const action = 'j'
       const apiUrl = 'https://api-stage.identityiq.com/member-service/v2/gateway/enroll'
 
+      let isFirstTry = true
+
       document.getElementById('submitBtn').addEventListener('click', async () => {
         const resultDiv = document.getElementById('result')
         resultDiv.style.display = 'block'
-        resultDiv.innerHTML = 'Executing reCAPTCHA...'
 
         try {
+          if (!isFirstTry) {
+            resultDiv.innerHTML = 'Resetting reCAPTCHA...'
+            await new Promise((resolve, reject) => {
+              window.grecaptcha.enterprise.ready(() => {
+                try {
+                  resultDiv.innerHTML = 'Resetting reCAPTCHA... ready'
+                  window.grecaptcha.enterprise.reset()
+                  resultDiv.innerHTML = 'Resetting reCAPTCHA... completed'
+                  resolve()
+                } catch (error) {
+                  resultDiv.innerHTML = 'Resetting reCAPTCHA... error'
+                  console.error('reCAPTCHA reset error:', error)
+                  reject(error)
+                }
+              })
+            })
+          }
+          isFirstTry = false
+
+          resultDiv.innerHTML = 'Executing reCAPTCHA...'
+
           const token = await new Promise((resolve, reject) => {
             window.grecaptcha.enterprise.ready(() => {
+              resultDiv.innerHTML = 'Executing reCAPTCHA... ready'
               window.grecaptcha.enterprise
                 .execute(siteKey, { action })
                 .then(resolve)
-                .catch(reject)
+                .then(() => {
+                  resultDiv.innerHTML = 'Executing reCAPTCHA... completed'
+                })
+                .catch((error) => {
+                  resultDiv.innerHTML = 'Executing reCAPTCHA... error'
+                  console.error('reCAPTCHA error:', error)
+                  reject(error)
+                })
             })
           })
 
